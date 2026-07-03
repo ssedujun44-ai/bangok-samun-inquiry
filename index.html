@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>반곡고 사회와 문화 자율 탐구 · GitHub 연동형</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#dfe5ef;
+      --primary:#3659d9;--primary2:#5b79e8;--soft:#eef2ff;--green:#16794e;
+      --green-soft:#eaf7f0;--amber:#8b6200;--amber-soft:#fff6df;--red:#b42318;
+      --red-soft:#fff0ee;--shadow:0 12px 36px rgba(30,42,72,.09);--radius:18px;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif;line-height:1.65}
+    button,input,textarea,select{font:inherit} button{cursor:pointer} a{color:inherit}
+    .hero{background:linear-gradient(135deg,#2948c8,#627ce8);color:#fff;padding:34px 18px 28px}
+    .wrap{max-width:1160px;margin:0 auto}.hero h1{margin:0 0 8px;font-size:clamp(28px,4vw,42px);letter-spacing:-.04em}
+    .hero p{margin:4px 0;color:rgba(255,255,255,.9)}
+    .flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.flow span{background:rgba(255,255,255,.14);border-radius:999px;padding:7px 11px;font-size:13px}
+    .toolbar{position:sticky;top:0;z-index:40;background:rgba(245,247,251,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .toolbar .wrap{padding:10px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:#fff;color:var(--ink);font-weight:750}
+    .btn:hover{transform:translateY(-1px)}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.ghost{background:transparent}
+    .sync{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+    .dot{width:9px;height:9px;border-radius:50%;background:#98a2b3}.dot.ok{background:#20a06b}.dot.wait{background:#e6a700}.dot.err{background:#d92d20}
+    main.wrap{padding:22px 18px 80px}.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin:18px 0}
+    .notice{background:var(--amber-soft);border:1px solid #efd28a;border-radius:14px;padding:13px 15px;color:#684b00}
+    .privacy{background:var(--green-soft);border:1px solid #b9e2ca;border-radius:14px;padding:13px 15px;color:#145c3d;margin-top:10px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}.section-head h2{margin:0;font-size:24px;letter-spacing:-.03em}.section-head p{margin:0;color:var(--muted);font-size:14px}
+    .student-grid{display:grid;grid-template-columns:100px 100px 100px 1fr;gap:10px}.field label{display:block;font-size:13px;font-weight:800;margin-bottom:5px}.input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:11px 12px}
+    textarea{min-height:170px;resize:vertical}.input:focus,textarea:focus,select:focus{outline:3px solid rgba(54,89,217,.13);border-color:var(--primary)}
+    .filters{display:grid;grid-template-columns:1fr 260px;gap:10px;margin:14px 0}.topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .topic-card{border:1px solid var(--line);border-radius:16px;padding:15px;background:#fff}.topic-card.selected{border-color:var(--primary);box-shadow:0 0 0 3px rgba(54,89,217,.1)}
+    .topic-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.topic-card h3{margin:10px 0 8px;font-size:18px;letter-spacing:-.02em}.topic-code{font-size:12px;font-weight:850;color:var(--primary)}.topic-unit{font-size:12px;color:var(--muted)}
+    .question{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}.concepts{font-size:13px;color:var(--muted);margin:8px 0}.keyword-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.keyword-link{font-size:12px;text-decoration:none;border:1px solid #cad4f6;background:#f6f8ff;color:#2948c8;border-radius:999px;padding:6px 9px}
+    details{border-top:1px dashed var(--line);margin-top:10px;padding-top:9px}summary{cursor:pointer;font-weight:800;font-size:14px}.path{background:#fafbfe;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px}.path ol{margin:5px 0 0;padding-left:20px}
+    .selected-box{display:none;background:linear-gradient(135deg,#edf1ff,#f8faff);border:1px solid #cbd5ff;border-radius:16px;padding:15px;margin-top:14px}.selected-box.show{display:block}.selected-box h3{margin:0 0 5px}.selected-box p{margin:4px 0}
+    .stepper{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-bottom:15px}.step-tab{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 6px;text-align:center;font-size:12px;font-weight:800;color:var(--muted)}.step-tab.active{background:var(--primary);border-color:var(--primary);color:#fff}.step-tab.done:not(.active){background:var(--green-soft);border-color:#b9e2ca;color:var(--green)}
+    .progress-line{height:9px;border-radius:999px;background:#edf0f5;overflow:hidden;margin:10px 0 4px}.progress-line>div{height:100%;background:var(--primary);width:0;transition:width .2s}.progress-text{text-align:right;color:var(--muted);font-size:12px}
+    .step-card{display:none}.step-card.active{display:block}.step-title{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.num{width:34px;height:34px;border-radius:11px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:900;flex:0 0 auto}.step-title h3{margin:0;font-size:22px}.step-title p{margin:3px 0 0;color:var(--muted);font-size:14px}
+    .help-box{margin:12px 0}.example-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.example{border-radius:12px;padding:11px;font-size:13px}.example.bad{background:var(--red-soft);border:1px solid #ffc9c2}.example.good{background:var(--green-soft);border:1px solid #bde5cd}.frame{background:var(--amber-soft);border:1px solid #f0d28d;border-radius:12px;padding:11px;margin-top:9px;font-size:13px}
+    .subgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint-chips{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 12px}.hint-chips span{background:#f2f4f7;border:1px solid var(--line);border-radius:999px;padding:6px 9px;font-size:12px;color:#475467}
+    .source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.source-card{border:1px solid var(--line);border-radius:15px;padding:13px;background:#fafbfe}.source-card h4{margin:0 0 9px}.source-card textarea{min-height:180px}.source-card .input{margin-bottom:8px}
+    .guide-shell{margin-top:12px;border:1px solid #d9e1f5;border-radius:15px;background:#f8faff;padding:13px}.guide-shell h4{margin:0 0 7px;font-size:15px}.guide-keyword{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.guide-keyword code{background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 8px;font-family:inherit;font-size:12px}.guide-columns{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}.guide-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px}.guide-card h5{margin:0 0 8px;font-size:14px}.resource-list,.book-list{display:grid;gap:7px}.resource-item,.book-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:7px}.resource-item:first-child,.book-item:first-child{border-top:0;padding-top:0}.resource-item strong,.book-item strong{display:block;font-size:13px}.resource-item small,.book-item small{display:block;color:var(--muted);font-size:11px;line-height:1.45}.mini-btn{border:1px solid #c9d4fb;background:#f4f7ff;color:#2948c8;border-radius:9px;padding:7px 9px;font-size:11px;font-weight:850;white-space:nowrap}.mini-btn.book{border-color:#b9e2ca;background:#eef9f3;color:#146c46}.inline-guide{margin-bottom:13px}.source-tip{background:#fff6df;border:1px solid #efd28a;border-radius:12px;padding:10px 12px;color:#684b00;font-size:13px;margin-bottom:11px}.result-type-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.result-type-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;min-height:112px}.result-type-card strong{display:block;font-size:14px;margin-bottom:4px}.result-type-card small{color:var(--muted);font-size:11px;line-height:1.45}.result-type-card.selected{border-color:var(--primary);background:var(--soft);box-shadow:0 0 0 3px rgba(54,89,217,.1)}.result-guide{border:1px solid #cbd5ff;background:#f7f9ff;border-radius:14px;padding:13px;margin:10px 0}.result-guide h4{margin:0 0 6px}.result-guide ul{margin:6px 0 0;padding-left:20px}.result-guide .tool-link{display:inline-block;margin-top:8px}.result-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.result-note{background:var(--green-soft);border:1px solid #b9e2ca;border-radius:12px;padding:10px 12px;color:#145c3d;font-size:13px}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#172033;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:100;font-size:13px}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .count{text-align:right;font-size:12px;color:var(--muted);margin-top:4px}.nav-row{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.status-card{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:#f8f9fc;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}.status-card strong{display:block}.status-card span{font-size:13px;color:var(--muted)}
+    .preview{white-space:pre-wrap;background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:15px;max-height:520px;overflow:auto;font-size:14px}
+    dialog{border:0;border-radius:18px;box-shadow:0 25px 80px rgba(16,24,40,.25);width:min(880px,92vw);padding:0}dialog::backdrop{background:rgba(15,23,42,.55)}.dialog-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.dialog-body{padding:18px}.dialog-head h3{margin:0}
+    .footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px}.hide{display:none!important}
+
+    .login-gate{max-width:720px;margin:28px auto 80px;padding:0 18px}.login-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:24px}.login-card h2{margin:0 0 6px;font-size:26px}.login-card p{color:var(--muted);margin:5px 0}.login-row{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:16px}.login-status{min-height:24px;margin-top:9px;font-size:13px;font-weight:750}.login-status.err{color:var(--red)}.login-status.ok{color:var(--green)}.remember-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+    [hidden]{display:none!important}.code-badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5ff;background:#f4f7ff;color:#2948c8;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}.method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.method-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;min-height:142px}.method-card strong{display:block;font-size:14px;margin-bottom:4px}.method-card small{display:block;color:var(--muted);font-size:11px;line-height:1.5}.method-card em{display:block;margin-top:7px;font-size:11px;color:#475467;font-style:normal}.method-card.selected{border-color:var(--primary);background:var(--soft);box-shadow:0 0 0 3px rgba(54,89,217,.1)}.method-guide{border:1px solid #cbd5ff;background:#f7f9ff;border-radius:14px;padding:12px;margin:10px 0 12px}.method-guide h4{margin:0 0 6px}.method-guide ul{margin:5px 0 0;padding-left:20px}.method-warning{background:var(--amber-soft);border:1px solid #efd28a;border-radius:12px;padding:10px 12px;font-size:13px;color:#684b00}.api-warning{background:var(--red-soft);border:1px solid #ffc9c2;border-radius:12px;padding:10px 12px;color:#8a2019;margin-top:12px;font-size:13px}
+    @media(max-width:900px){.method-grid{grid-template-columns:1fr 1fr}.topic-grid{grid-template-columns:1fr}.source-grid{grid-template-columns:1fr}.guide-columns{grid-template-columns:1fr}.result-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-grid{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.stepper{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:560px){.method-grid{grid-template-columns:1fr}.login-row{grid-template-columns:1fr}.student-grid,.subgrid,.example-grid,.result-meta-grid{grid-template-columns:1fr}.result-type-grid{grid-template-columns:1fr 1fr}.stepper{grid-template-columns:repeat(2,1fr)}.sync{width:100%;margin-left:0}.toolbar .wrap{align-items:stretch}}
+    @media print{.hero,.toolbar,#topicSection,.stepper,.progress-line,.progress-text,.nav-row,.help-box,.status-card,.footer,.btn{display:none!important}body{background:#fff}.panel{box-shadow:none;border:0;padding:0}.step-card{display:block!important;break-inside:avoid;margin-bottom:22px}textarea,.input{border:0;padding:0;min-height:0}.source-grid{display:block}.source-card{border:0;padding:8px 0}}
+  </style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>사회와 문화 자율 탐구</h1>
+  <p>주제를 고르고, 내 질문으로 바꾸고, 자료를 비교해 나만의 답을 만드는 기록지입니다.</p>
+  <p><strong>반곡고등학교 2학년</strong> · 2022 개정 교육과정</p>
+  <div class="flow"><span>① 주제 고르기</span><span>② 자료 길잡이 확인</span><span>③ 자료 3개 읽기</span><span>④ 비교·분석</span><span>⑤ 원하는 결과물로 표현</span></div>
+</div></header>
+<main id="loginPanel" class="login-gate">
+  <section class="login-card">
+    <h2>내 탐구 기록 열기</h2>
+    <p>선생님에게 받은 <strong>개인 접속 코드</strong>를 입력하세요. 이 코드는 다른 사람에게 알려 주지 마세요.</p>
+    <div class="login-row">
+      <input id="accessCodeInput" class="input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: BG-7K9P-4X2M-8Q">
+      <button id="loginButton" class="btn primary" type="button" onclick="loginWithCode()">내 기록 불러오기</button>
+    </div>
+    <label class="remember-row"><input id="rememberCode" type="checkbox" checked> 이 크롬북의 내 Chrome 프로필에서 접속 코드 기억하기</label>
+    <div id="loginStatus" class="login-status" role="status" aria-live="polite"></div>
+    <div id="apiConfigWarning" class="api-warning" hidden><strong>교사용 설정이 아직 끝나지 않았습니다.</strong> config.js에 Apps Script 웹앱 주소를 입력해야 합니다.</div>
+    <div class="notice" style="margin-top:14px"><strong>공용 기기 주의:</strong> 반드시 자신의 학교 계정 Chrome 프로필에서 사용하고, 공용 프로필을 사용했다면 활동 후 로그아웃하세요.</div>
+  </section>
+</main>
+<div id="appShell" hidden>
+<nav class="toolbar"><div class="wrap">
+  <button class="btn" onclick="showTopicSection()">주제 참고</button>
+  <button class="btn primary" onclick="syncNow()">지금 저장</button>
+  <button class="btn" onclick="openPreview()">최종본 보기</button>
+  <button class="btn" onclick="downloadText()">텍스트 저장</button>
+  <button class="btn" onclick="window.print()">PDF 출력</button>
+  <span class="code-badge" id="loginBadge">개인 코드 확인됨</span>
+  <button class="btn ghost" onclick="logoutStudent()">로그아웃</button>
+  <button class="btn ghost" onclick="resetMyData()">내 기록 초기화</button>
+  <div class="sync"><span id="syncDot" class="dot"></span><span id="syncText">저장 준비 중</span></div>
+</div></nav>
+<main class="wrap">
+  <section class="panel">
+    <div class="section-head"><div><h2>내 정보</h2><p>개인 접속 코드에 등록된 정보입니다.</p></div></div>
+    <div class="student-grid">
+      <div class="field"><label for="studentGrade">학년</label><input id="studentGrade" class="input saveable" readonly value="2" inputmode="numeric"></div>
+      <div class="field"><label for="studentClass">반</label><input id="studentClass" class="input saveable" readonly placeholder="예: 3" inputmode="numeric"></div>
+      <div class="field"><label for="studentNumber">번호</label><input id="studentNumber" class="input saveable" readonly placeholder="예: 12" inputmode="numeric"></div>
+      <div class="field"><label for="studentName">이름</label><input id="studentName" class="input saveable" readonly placeholder="이름"></div>
+    </div>
+    <div class="privacy"><strong>개인 기록 안내</strong> 서버는 입력한 개인 접속 코드와 연결된 한 학생의 기록만 반환합니다. 코드를 친구에게 알려 주면 그 친구가 기록을 열 수 있으므로 공유하지 마세요. 이 활동에는 민감한 개인정보를 작성하지 않습니다.</div>
+  </section>
+
+  <section class="panel" id="topicSection">
+    <div class="section-head"><div><h2>성취기준별 주제 참고</h2><p>카드는 출발점입니다. 기록지에 넣은 뒤 자기 경험과 자기 말로 바꾸세요.</p></div><button class="btn" onclick="document.getElementById('reportSection').scrollIntoView({behavior:'smooth'})">기록지로 이동</button></div>
+    <div class="notice"><strong>좋은 사용:</strong> 추천 질문을 그대로 제출하지 않고, 수업에서 궁금해진 장면과 자신이 읽은 자료를 붙여 질문을 바꿉니다.</div>
+    <div class="filters"><input id="topicSearch" class="input" placeholder="주제·개념·성취기준 검색"><select id="unitFilter"><option value="all">전체 영역</option><option value="1">Ⅰ. 사회현상의 이해와 탐구</option><option value="2">Ⅱ. 사회 구조와 사회 변동</option><option value="3">Ⅲ. 일상 문화와 문화 변동</option><option value="4">Ⅳ. 사회 불평등과 사회 복지</option></select></div>
+    <div id="topicGrid" class="topic-grid"></div>
+    <div id="selectedBox" class="selected-box"><h3 id="selectedTitle"></h3><p id="selectedQuestion"></p><p id="selectedConcepts"></p><div id="selectedResources"></div><button class="btn primary" onclick="applySelectedTopic()">내 기록지에 반영</button></div>
+  </section>
+
+  <section class="panel" id="reportSection">
+    <div class="section-head"><div><h2>8단계 탐구 기록지</h2><p>한 번에 한 단계만 보이도록 구성했습니다.</p></div></div>
+    <div class="status-card"><div><strong id="studentLabel">학생 정보를 입력해 주세요.</strong><span id="topicLabel">주제를 선택하거나 직접 입력할 수 있습니다.</span></div><button class="btn" onclick="showTopicSection()">주제 다시 보기</button></div>
+    <div class="stepper" id="stepper"></div>
+    <div class="progress-line"><div id="progressBar"></div></div><div class="progress-text" id="progressText">0 / 8 단계 작성</div>
+    <div id="steps"></div>
+  </section>
+  <p class="footer">입력 내용은 현재 학생 코드별로 브라우저에 임시 저장되고, 입력을 멈추면 교사 스프레드시트에도 자동 업데이트됩니다.</p>
+</main>
+<dialog id="previewDialog"><div class="dialog-head"><h3>최종 탐구 기록</h3><button class="btn" onclick="document.getElementById('previewDialog').close()">닫기</button></div><div class="dialog-body"><div id="preview" class="preview"></div></div></dialog>
+</div>
+<iframe id="saveFrame" name="bangokSaveFrame" hidden></iframe>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+const topics = [
+  {
+    id:'01-01', unit:'1', unitName:'Ⅰ-1. 사회현상의 이해', code:'[12사문01-01]',
+    standard:'사회현상의 특징과 사회학적 상상력을 이해하고, 사회현상에 대한 다양한 관점을 비교한다.',
+    title:'학교의 스마트폰 사용 제한은 왜 사람마다 다르게 보일까?',
+    question:'학교 스마트폰 사용 제한을 기능론, 갈등론, 상징적 상호 작용론은 각각 어떻게 설명하며, 어느 관점이 이 현상을 가장 잘 설명하는가?',
+    concepts:'사회학적 상상력 · 기능론 · 갈등론 · 상징적 상호 작용론',
+    keywords:['사회학적 상상력','기능론 갈등론','학교 스마트폰 규칙'],
+    paths:[
+      ['여기까지 하면 완성',['세 관점의 핵심 뜻을 교과서 문장으로 정리한다.','학교 스마트폰 규칙과 관련된 기사나 학교 사례 1개를 찾는다.','한 관점을 골라 사례를 설명한다.']],
+      ['비교까지 해보기',['같은 사례를 서로 다른 두 관점으로 해석한다.','각 관점이 잘 설명하는 부분과 놓치는 부분을 표로 비교한다.','학생·교사 등 두 집단의 입장 차이를 연결한다.']],
+      ['관점까지 넓혀보기',['세 관점을 모두 적용한다.','규칙의 장점과 문제점에 대한 반론을 검토한다.','가장 설득력 있는 관점과 그 이유를 근거로 판단한다.']]
+    ]
+  },
+  {
+    id:'01-02', unit:'1', unitName:'Ⅰ-2. 사회현상의 탐구 방법', code:'[12사문01-02]',
+    standard:'양적 연구 방법과 질적 연구 방법의 특징 및 연구 절차를 비교하고 연구 사례를 분석한다.',
+    title:'청소년의 짧은 영상 이용을 알아보는 데 설문과 면접 중 무엇이 더 적합할까?',
+    question:'청소년의 짧은 영상 이용 경험을 탐구할 때 양적 연구와 질적 연구는 각각 무엇을 잘 보여 주며, 어떤 방법이 질문에 더 적합한가?',
+    concepts:'양적 연구 · 질적 연구 · 연구 절차 · 일반화 · 심층 이해',
+    keywords:['양적 연구 질적 연구','청소년 미디어 이용','설문 면접 연구'],
+    paths:[
+      ['여기까지 하면 완성',['양적 연구와 질적 연구의 특징을 각각 정리한다.','관련 연구나 기사 1개를 찾아 사용한 방법을 구분한다.','해당 방법이 보여 주는 정보가 무엇인지 설명한다.']],
+      ['비교까지 해보기',['설문 중심 자료와 면접 중심 자료를 각각 1개씩 찾는다.','표본, 질문, 결과 표현 방식의 차이를 비교한다.','자신의 탐구 질문에 더 적합한 방법을 고른다.']],
+      ['관점까지 넓혀보기',['두 방법을 함께 쓰는 경우의 장점을 검토한다.','각 연구의 일반화 가능성과 해석의 한계를 따진다.','혼합 연구 절차를 간단히 설계한다.']]
+    ]
+  },
+  {
+    id:'01-03', unit:'1', unitName:'Ⅰ-3. 사회현상 탐구를 위한 자료 수집 방법', code:'[12사문01-03]',
+    standard:'다양한 자료 수집 방법의 특징을 비교하고, 각 방법을 활용한 연구 사례를 분석한다.',
+    title:'학교생활 만족도를 알아보는 가장 알맞은 자료 수집 방법은 무엇일까?',
+    question:'학교생활 만족도를 파악할 때 질문지법, 면접법, 관찰법, 문헌 연구법은 각각 어떤 장단점이 있으며 어떤 조합이 적합한가?',
+    concepts:'질문지법 · 면접법 · 참여 관찰법 · 실험법 · 문헌 연구법',
+    keywords:['자료 수집 방법','질문지법 면접법','학교생활 만족도'],
+    paths:[
+      ['여기까지 하면 완성',['자료 수집 방법 3개의 특징을 정리한다.','학교생활 만족도에 알맞은 방법 하나를 선택한다.','선택 이유와 예상되는 어려움을 쓴다.']],
+      ['비교까지 해보기',['두 방법으로 얻을 수 있는 정보의 차이를 비교한다.','실제 연구 사례를 찾아 자료 수집 방법을 확인한다.','간단한 질문 문항 또는 관찰 기준을 만든다.']],
+      ['관점까지 넓혀보기',['두 가지 이상의 방법을 결합한 계획을 세운다.','대상 선정, 질문 편향, 응답 신뢰성 문제를 검토한다.','자료 수집 뒤 어떤 방식으로 비교할지까지 제안한다.']]
+    ]
+  },
+  {
+    id:'01-04', unit:'1', unitName:'Ⅰ-4. 사회현상 탐구 태도와 연구 윤리', code:'[12사문01-04]',
+    standard:'가치 개입 및 연구 윤리 관련 쟁점을 토론하고, 연구 윤리를 준수하며 탐구를 수행한다.',
+    title:'청소년 SNS 이용 연구에서 개인정보와 동의는 어디까지 지켜야 할까?',
+    question:'청소년의 SNS 게시물을 연구 자료로 사용할 때 연구자는 어떤 동의와 개인정보 보호 원칙을 지켜야 하는가?',
+    concepts:'가치 개입 · 가치 중립 · 사전 동의 · 익명성 · 개인정보 보호 · 연구 윤리',
+    keywords:['연구 윤리','개인정보 연구','청소년 SNS'],
+    paths:[
+      ['여기까지 하면 완성',['연구 윤리가 필요한 이유를 정리한다.','SNS 자료 활용과 관련된 윤리 문제 1개를 찾는다.','연구자가 지켜야 할 원칙 3가지를 제시한다.']],
+      ['비교까지 해보기',['공개 게시물도 동의가 필요한지 찬반 근거를 비교한다.','연구 목적과 참여자 보호가 충돌하는 지점을 찾는다.','자신의 입장을 이유와 함께 정리한다.']],
+      ['관점까지 넓혀보기',['가상 연구 계획을 만들고 단계별 윤리 점검표를 작성한다.','가치 개입이 가능한 단계와 가치 중립이 필요한 단계를 구분한다.','예상되는 반론에 답한다.']]
+    ]
+  },
+  {
+    id:'02-01', unit:'2', unitName:'Ⅱ-1. 사회적 존재로서의 인간', code:'[12사문02-01]',
+    standard:'사회 구조와 개인의 관계를 바탕으로 사회화 과정과 기관을 설명하고 이론적 관점을 비교한다.',
+    title:'진로 선택에 가장 큰 영향을 미치는 사회화 기관은 무엇일까?',
+    question:'가족, 학교, 또래 집단, 미디어는 청소년의 진로 선택에 어떤 영향을 주며, 이를 서로 다른 관점은 어떻게 설명하는가?',
+    concepts:'사회화 · 사회화 기관 · 재사회화 · 기능론 · 갈등론 · 상징적 상호 작용론',
+    keywords:['사회화 기관','청소년 진로 선택','가족 학교 또래'],
+    paths:[
+      ['여기까지 하면 완성',['사회화와 사회화 기관의 뜻을 정리한다.','진로 선택에 영향을 준 사례 2개를 찾는다.','가장 영향력이 크다고 본 기관과 이유를 쓴다.']],
+      ['비교까지 해보기',['가족·학교·또래·미디어의 영향을 비교한다.','서로 다른 청소년 사례나 기사 2개를 활용한다.','기능론 또는 상징적 상호 작용론으로 해석한다.']],
+      ['관점까지 넓혀보기',['세 관점 중 두 가지 이상을 적용한다.','개인의 선택과 사회 구조의 영향이 어떻게 함께 작용하는지 분석한다.','자신의 결론에 대한 예외 사례를 검토한다.']]
+    ]
+  },
+  {
+    id:'02-02', unit:'2', unitName:'Ⅱ-2. 사회 집단과 사회 조직', code:'[12사문02-02]',
+    standard:'사회 집단과 사회 조직의 유형 및 변화 양상을 이해하고 개인의 사회생활과 관계에 미치는 영향을 설명한다.',
+    title:'온라인 팬 커뮤니티는 소속감과 인간관계를 어떻게 바꿀까?',
+    question:'온라인 팬 커뮤니티는 어떤 사회 집단의 성격을 가지며, 참여자의 소속감과 사회적 관계에 어떤 영향을 미치는가?',
+    concepts:'내집단과 외집단 · 1차 집단과 2차 집단 · 자발적 결사체 · 공식·비공식 조직',
+    keywords:['온라인 공동체','팬덤 문화','사회 집단 소속감'],
+    paths:[
+      ['여기까지 하면 완성',['온라인 팬 커뮤니티 사례 1개를 고른다.','사회 집단 유형 개념을 적용해 분류한다.','소속감에 미치는 긍정적 또는 부정적 영향을 설명한다.']],
+      ['비교까지 해보기',['온라인 집단과 오프라인 집단의 관계 방식을 비교한다.','긍정적 영향과 부정적 영향을 각각 자료로 확인한다.','집단 규범이 개인 행동에 미치는 영향을 정리한다.']],
+      ['관점까지 넓혀보기',['내집단 의식과 외집단 구분이 생기는 과정을 분석한다.','플랫폼 구조가 집단 관계를 바꾸는지 검토한다.','건강한 공동체 운영 원칙을 제안한다.']]
+    ]
+  },
+  {
+    id:'02-03', unit:'2', unitName:'Ⅱ-3. 일탈 행동과 사회 통제', code:'[12사문02-03]',
+    standard:'다양한 일탈 이론을 비교하고 사회 통제의 유형, 필요성 및 문제점을 분석한다.',
+    title:'온라인 악성 댓글은 왜 반복될까?',
+    question:'온라인 악성 댓글의 발생을 아노미 이론, 차별적 교제 이론, 낙인 이론은 어떻게 다르게 설명하며 어떤 예방 방식이 적절한가?',
+    concepts:'아노미 이론 · 차별적 교제 이론 · 낙인 이론 · 공식적·비공식적 사회 통제',
+    keywords:['일탈 이론','온라인 악성 댓글','사회 통제'],
+    paths:[
+      ['여기까지 하면 완성',['세 일탈 이론의 핵심 원인을 구분한다.','악성 댓글 관련 사례나 예방 자료 1개를 찾는다.','한 이론으로 원인과 대책을 설명한다.']],
+      ['비교까지 해보기',['두 이론으로 같은 사례를 다르게 해석한다.','처벌, 교육, 플랫폼 규칙의 장단점을 비교한다.','가장 효과적이라고 본 예방책을 고른다.']],
+      ['관점까지 넓혀보기',['세 이론의 설명력과 한계를 평가한다.','강한 통제가 표현의 자유나 낙인을 낳을 가능성을 검토한다.','예방과 권리 보호를 함께 고려한 대안을 제안한다.']]
+    ]
+  },
+  {
+    id:'02-04', unit:'2', unitName:'Ⅱ-4. 사회 변동과 사회 운동', code:'[12사문02-04]',
+    standard:'사회 변동의 복합적 요인을 설명하고 현대 사회 운동의 유형과 특징을 탐구한다.',
+    title:'해시태그 사회운동은 실제 사회 변화를 만들 수 있을까?',
+    question:'온라인 해시태그 사회운동이 사람들의 인식, 제도, 생활 방식의 변화를 이끌기 위해 필요한 조건은 무엇인가?',
+    concepts:'사회 변동 · 사회 운동 · 집합 행동 · 온라인 참여 · 제도 변화',
+    keywords:['사회 운동','해시태그 운동','온라인 시민 참여'],
+    paths:[
+      ['여기까지 하면 완성',['해시태그 사회운동 사례 1개를 찾는다.','운동의 목표와 참여 방식을 정리한다.','나타난 변화 또는 한계를 설명한다.']],
+      ['비교까지 해보기',['성공 사례와 한계가 드러난 사례를 비교한다.','온라인 확산과 오프라인 행동의 관계를 살핀다.','사회 변동 요인이 한 가지가 아님을 설명한다.']],
+      ['관점까지 넓혀보기',['사회 운동의 성과를 인식 변화와 제도 변화로 나누어 평가한다.','일시적 유행이라는 반론을 검토한다.','지속적인 변화를 위한 조건을 제안한다.']]
+    ]
+  },
+  {
+    id:'03-01', unit:'3', unitName:'Ⅲ-1. 대중문화의 이해', code:'[12사문03-01]',
+    standard:'대중문화에 대한 다양한 관점을 비교하고 대중문화가 개인과 사회에 미치는 영향을 토의한다.',
+    title:'유행하는 밈은 청소년의 생각과 행동에 어떤 영향을 미칠까?',
+    question:'온라인 밈은 청소년의 소통과 공동체 형성에 도움을 주는가, 고정관념과 따라 하기를 강화하는가?',
+    concepts:'대중문화 · 문화 산업 · 수용자 · 순기능과 역기능 · 상업화',
+    keywords:['대중문화','온라인 밈 문화','청소년 문화'],
+    paths:[
+      ['여기까지 하면 완성',['밈 또는 유행 콘텐츠 사례 1개를 선정한다.','확산 이유와 주요 이용 집단을 정리한다.','개인이나 사회에 미친 영향 한 가지를 설명한다.']],
+      ['비교까지 해보기',['긍정적 영향과 부정적 영향을 자료로 비교한다.','생산자와 수용자의 입장 차이를 살핀다.','상업적 이용이 의미를 바꾸는지 검토한다.']],
+      ['관점까지 넓혀보기',['대중문화 비판 관점과 능동적 수용자 관점을 비교한다.','집단별로 같은 밈을 다르게 해석하는 이유를 분석한다.','책임 있는 이용 원칙을 제안한다.']]
+    ]
+  },
+  {
+    id:'03-02', unit:'3', unitName:'Ⅲ-2. 미디어의 비판적 분석과 생산', code:'[12사문03-02]',
+    standard:'미디어의 효과를 이해하고 메시지를 비판적으로 분석하며 대안적 메시지 생산에 참여한다.',
+    title:'같은 사건을 다룬 뉴스 제목은 독자의 판단을 어떻게 다르게 이끌까?',
+    question:'같은 사건을 보도한 뉴스의 제목, 사진, 단어 선택은 독자의 해석에 어떤 영향을 주며 더 균형 잡힌 표현은 무엇인가?',
+    concepts:'미디어 효과 · 의제 설정 · 프레이밍 · 확증 편향 · 비판적 미디어 읽기',
+    keywords:['미디어 프레이밍','뉴스 제목 분석','비판적 미디어 읽기'],
+    paths:[
+      ['여기까지 하면 완성',['같은 사건을 다룬 기사 2개를 찾는다.','제목과 사진, 강조된 정보를 비교한다.','독자에게 줄 수 있는 인상을 설명한다.']],
+      ['비교까지 해보기',['언론사별 단어 선택과 빠진 정보를 표로 정리한다.','사실과 의견이 섞인 부분을 구분한다.','더 중립적인 제목을 새로 작성한다.']],
+      ['관점까지 넓혀보기',['프레이밍이 생기는 구조적 이유를 검토한다.','대안 제목도 완전히 중립적일 수 있는지 한계를 쓴다.','균형 잡힌 짧은 기사 또는 카드뉴스를 제작한다.']]
+    ]
+  },
+  {
+    id:'03-03', unit:'3', unitName:'Ⅲ-3. 하위문화와 문화 다양성', code:'[12사문03-03]',
+    standard:'하위문화와 주류 문화의 관계를 이해하고 이주민 문화에 대한 관점을 비교하여 문화 다양성 증진 방안을 제시한다.',
+    title:'이주민 문화는 우리 사회에 적응해야 할까, 함께 사회를 바꾸는 힘이 될까?',
+    question:'이주민 문화를 바라보는 동화주의와 다문화주의는 어떤 차이가 있으며, 학교와 지역사회는 문화 다양성을 어떻게 높일 수 있는가?',
+    concepts:'주류 문화 · 하위문화 · 동화주의 · 다문화주의 · 문화 다양성',
+    keywords:['다문화 사회','이주민 문화','문화 다양성'],
+    paths:[
+      ['여기까지 하면 완성',['이주민 문화가 드러나는 사례 1개를 찾는다.','동화주의와 다문화주의의 차이를 정리한다.','사례가 어느 관점과 가까운지 설명한다.']],
+      ['비교까지 해보기',['두 관점이 기대하는 장점과 우려를 비교한다.','이주민 당사자와 지역 주민의 입장을 함께 살핀다.','학교에서 가능한 문화 다양성 활동을 제안한다.']],
+      ['관점까지 넓혀보기',['문화 존중과 공통 규범이 충돌하는 사례를 검토한다.','한 관점만으로 해결하기 어려운 부분을 분석한다.','권리와 공존을 함께 고려한 구체적 방안을 설계한다.']]
+    ]
+  },
+  {
+    id:'03-04', unit:'3', unitName:'Ⅲ-4. 문화 변동과 문화의 세계화', code:'[12사문03-04]',
+    standard:'문화 변동의 요인과 양상, 문제점을 이해하고 문화 세계화의 쟁점을 탐구한다.',
+    title:'한국 음식의 세계화는 문화 다양성을 넓힐까, 문화를 단순화할까?',
+    question:'한국 음식이 세계로 확산되는 과정에서 문화 융합과 현지화는 다양성을 넓히는가, 원래 의미를 단순화하는가?',
+    concepts:'문화 전파 · 문화 융합 · 문화 동화 · 문화 병존 · 문화 지체 · 문화 세계화',
+    keywords:['문화 세계화','한국 음식 세계화','문화 융합'],
+    paths:[
+      ['여기까지 하면 완성',['세계화된 한국 음식 사례 1개를 찾는다.','변화가 전파·융합·병존 중 무엇인지 설명한다.','변화의 장점 또는 문제점을 정리한다.']],
+      ['비교까지 해보기',['한국과 해외의 표현·재료·소비 방식을 비교한다.','현지화와 원형 보존의 장단점을 비교한다.','문화 다양성에 미친 영향을 판단한다.']],
+      ['관점까지 넓혀보기',['상업화, 문화 소유, 고정된 이미지 문제를 검토한다.','현지화가 왜곡이라는 반론과 창조적 변화라는 반론을 비교한다.','자신의 견해와 판단 기준을 제시한다.']]
+    ]
+  },
+  {
+    id:'04-01', unit:'4', unitName:'Ⅳ-1. 사회 불평등 현상과 사회 계층의 이해', code:'[12사문04-01]',
+    standard:'사회 불평등에 대한 서로 다른 관점을 비교하고 사회 이동과 계층 구조의 특징을 분석한다.',
+    title:'교육은 사회 이동의 사다리인가, 기존 격차를 되풀이하는가?',
+    question:'교육은 개인의 노력에 따른 사회 이동 기회를 넓히는가, 가정 배경에 따른 격차를 재생산하는가?',
+    concepts:'사회 불평등 · 기능론 · 갈등론 · 사회 이동 · 계층 구조',
+    keywords:['교육 불평등','사회 이동','계층 재생산'],
+    paths:[
+      ['여기까지 하면 완성',['사회 이동과 교육의 관계를 보여 주는 자료 1개를 찾는다.','기능론 또는 갈등론으로 자료를 설명한다.','교육의 역할에 대한 자신의 생각을 쓴다.']],
+      ['비교까지 해보기',['기능론과 갈등론의 주장을 같은 자료에 적용한다.','개인 노력과 가정 배경을 보여 주는 서로 다른 사례를 비교한다.','두 관점의 의의와 한계를 정리한다.']],
+      ['관점까지 넓혀보기',['통계와 개인 사례가 서로 다르게 보일 수 있는 이유를 검토한다.','교육이 이동을 돕는 조건과 격차를 키우는 조건을 나눈다.','단순한 찬반을 넘어 조건부 결론을 제시한다.']]
+    ]
+  },
+  {
+    id:'04-02', unit:'4', unitName:'Ⅳ-2. 다양한 사회 불평등 현상', code:'[12사문04-02]',
+    standard:'현대 사회의 다양한 불평등 양상을 분석하고 공감을 바탕으로 해결 방안을 모색한다.',
+    title:'사는 지역에 따라 청소년의 문화·교육 기회는 왜 달라질까?',
+    question:'지역에 따른 도서관, 문화시설, 방과후 활동, 교육 정보의 차이는 청소년의 생활과 기회에 어떤 영향을 주며 어떻게 줄일 수 있는가?',
+    concepts:'공간 불평등 · 교육 격차 · 문화 자본 · 기회 불평등 · 정책 대안',
+    keywords:['지역 격차','교육 기회 불평등','청소년 문화시설'],
+    paths:[
+      ['여기까지 하면 완성',['두 지역의 문화·교육 시설 사례를 찾는다.','이용 기회의 차이를 구체적으로 정리한다.','청소년에게 미치는 영향을 설명한다.']],
+      ['비교까지 해보기',['지도, 지자체 자료, 기사 등 서로 다른 자료를 활용한다.','시설 수뿐 아니라 거리·비용·정보 접근을 비교한다.','원인과 해결책을 연결한다.']],
+      ['관점까지 넓혀보기',['도시와 농촌 또는 지역 내부의 차이까지 살핀다.','청소년·지자체·학교의 입장을 비교한다.','예산과 실행 가능성을 고려한 우선순위 정책을 제안한다.']]
+    ]
+  },
+  {
+    id:'04-03', unit:'4', unitName:'Ⅳ-3. 사회 복지와 복지 제도', code:'[12사문04-03]',
+    standard:'복지 국가의 발전을 이해하고 사회 복지 제도의 유형과 특징을 비교하며 복지 쟁점을 토론한다.',
+    title:'청소년 교통비 지원은 모두에게 줄까, 필요한 사람에게 집중할까?',
+    question:'청소년 교통비 지원에서 보편적 복지와 선별적 복지는 각각 어떤 장단점이 있으며 어떤 방식이 더 공정하고 효과적인가?',
+    concepts:'복지 국가 · 보편적 복지 · 선별적 복지 · 사회 서비스 · 공정성과 효율성',
+    keywords:['보편적 복지 선별적 복지','청소년 교통비 지원','사회 복지 제도'],
+    paths:[
+      ['여기까지 하면 완성',['보편적 복지와 선별적 복지의 차이를 정리한다.','청소년 교통비 지원 사례 1개를 찾는다.','어느 방식에 가까운지 설명한다.']],
+      ['비교까지 해보기',['두 방식의 대상, 비용, 낙인, 접근성을 비교한다.','청소년·가정·지자체의 입장을 살핀다.','더 적절한 방식을 근거와 함께 고른다.']],
+      ['관점까지 넓혀보기',['보편과 선별을 결합한 방식도 검토한다.','예산이 제한된 상황에서 우선순위를 판단한다.','공정성과 효과성을 함께 높이는 설계를 제안한다.']]
+    ]
+  }
+];
+
+const SITE_CATALOG = {
+  riss:{name:'RISS 학술연구정보서비스',url:'https://www.riss.kr/',desc:'논문·학위논문 제목과 초록을 찾아 개념과 선행 연구 확인'},
+  kci:{name:'KCI 한국학술지인용색인',url:'https://www.kci.go.kr/kciportal/main.kci',desc:'국내 학술지 논문과 연구 주제 검색'},
+  kosis:{name:'KOSIS 국가통계포털',url:'https://kosis.kr/search/search.do?query={q}',desc:'국가승인통계, 연령·지역·시기별 수치 자료 확인'},
+  bigkinds:{name:'빅카인즈',url:'https://www.bigkinds.or.kr/',desc:'같은 쟁점을 다룬 여러 언론 기사와 보도 흐름 비교'},
+  nypi:{name:'한국청소년정책연구원',url:'https://www.nypi.re.kr/',desc:'청소년 실태조사·정책 연구 보고서 탐색'},
+  kedi:{name:'한국교육개발원',url:'https://www.kedi.re.kr/',desc:'학교·교육 격차·진로 관련 연구와 통계 자료 탐색'},
+  pipc:{name:'개인정보보호위원회',url:'https://www.pipc.go.kr/',desc:'개인정보 보호 원칙과 사례, 공식 안내 확인'},
+  humanrights:{name:'국가인권위원회',url:'https://www.humanrights.go.kr/',desc:'차별·인권 관련 결정례, 실태조사, 교육 자료 확인'},
+  mogef:{name:'여성가족부',url:'https://www.mogef.go.kr/',desc:'청소년·다문화 가족·사회적 차별 관련 정책 자료 확인'},
+  mcst:{name:'문화체육관광부',url:'https://www.mcst.go.kr/',desc:'대중문화·문화 다양성·문화산업 정책 자료 확인'},
+  data:{name:'공공데이터포털',url:'https://www.data.go.kr/',desc:'시설·지역·정책 관련 공개 데이터와 파일 자료 탐색'},
+  bokjiro:{name:'복지로',url:'https://www.bokjiro.go.kr/',desc:'현재 시행 중인 복지 서비스의 대상과 지원 내용 확인'},
+  mohw:{name:'보건복지부',url:'https://www.mohw.go.kr/',desc:'복지 제도와 정책 보도자료·통계·연구 자료 확인'}
+};
+
+const BOOK_CATALOG = {
+  socEssay:{title:'청소년을 위한 사회학 에세이',author:'구정화',why:'사회화, 집단, 일탈, 사회 변동 등 사회학 핵심 개념을 청소년 눈높이의 사례로 이해하기 좋음'},
+  socCulture:{title:'청소년을 위한 사회문화 에세이',author:'구정화',why:'통계와 생활 사례를 활용해 사회·문화 현상을 읽는 방법을 익히기 좋음'},
+  imagination:{title:'사회학적 상상력을 통해서 보는 사회학',author:'김은정',why:'개인의 경험을 사회 구조와 연결하고 연구 방법까지 확장하는 데 도움이 됨'},
+  media:{title:'뉴스, 믿어도 될까?',author:'구본권',why:'뉴스의 프레임과 정보 신뢰성을 비판적으로 판단하는 구체적인 기준을 얻기 좋음'},
+  equality:{title:'청소년을 위한 사회평등 에세이',author:'구정화',why:'차별과 불평등의 원인, 당사자 관점, 해결 방향을 청소년 수준에서 탐구하기 좋음'}
+};
+
+const TOPIC_GUIDES = {
+  '01-01':{query:'학교 스마트폰 규칙 기능론 갈등론',sites:['riss','bigkinds','nypi'],books:['socEssay','imagination']},
+  '01-02':{query:'청소년 짧은 영상 이용 양적 연구 질적 연구',sites:['riss','kci','nypi'],books:['socEssay','socCulture']},
+  '01-03':{query:'학교생활 만족도 질문지법 면접법 관찰법',sites:['riss','kci','nypi'],books:['socEssay','socCulture']},
+  '01-04':{query:'청소년 SNS 연구 윤리 개인정보 동의',sites:['pipc','kci','humanrights'],books:['imagination','socEssay']},
+  '02-01':{query:'청소년 진로 선택 사회화 기관 가족 학교 또래 미디어',sites:['nypi','kedi','riss'],books:['socEssay','socCulture']},
+  '02-02':{query:'온라인 팬 커뮤니티 소속감 사회 집단',sites:['riss','kci','bigkinds'],books:['socEssay','socCulture']},
+  '02-03':{query:'온라인 악성 댓글 일탈 이론 사회 통제',sites:['bigkinds','nypi','kci'],books:['socEssay','socCulture']},
+  '02-04':{query:'해시태그 사회운동 온라인 시민 참여 사회 변화',sites:['bigkinds','riss','kci'],books:['socEssay','socCulture']},
+  '03-01':{query:'온라인 밈 청소년 대중문화 영향',sites:['bigkinds','nypi','kci'],books:['socCulture','media']},
+  '03-02':{query:'뉴스 제목 프레이밍 미디어 효과',sites:['bigkinds','kci','riss'],books:['media','socCulture']},
+  '03-03':{query:'이주민 문화 동화주의 다문화주의 문화 다양성',sites:['mogef','humanrights','kci'],books:['socCulture','equality']},
+  '03-04':{query:'한국 음식 세계화 문화 융합 현지화',sites:['mcst','bigkinds','kci'],books:['socCulture','socEssay']},
+  '04-01':{query:'교육 불평등 사회 이동 가정 배경',sites:['kosis','kedi','riss'],books:['equality','socCulture']},
+  '04-02':{query:'지역별 청소년 문화 교육 시설 격차',sites:['kosis','data','bigkinds'],books:['equality','socCulture']},
+  '04-03':{query:'청소년 교통비 지원 보편적 복지 선별적 복지',sites:['bokjiro','mohw','kosis'],books:['equality','socEssay']}
+};
+
+const RESULT_TYPES = [
+  {id:'paper',name:'탐구 보고서·소논문',short:'질문부터 결론까지 글로 논리적으로 구성',tool:'Google 문서 열기',url:'https://docs.new',check:['탐구 질문과 교과 개념을 앞부분에 제시','자료 3개 이상의 출처와 핵심 내용을 비교','자신의 결론·반론·한계를 구분','마지막에 참고문헌 정리']},
+  {id:'cardnews',name:'카드뉴스',short:'핵심 내용을 6~10장의 카드로 시각화',tool:'Google 슬라이드 열기',url:'https://slides.new',check:['표지→질문→근거→비교→결론 순서','한 카드에는 한 가지 핵심만 배치','통계에는 연도·단위·출처 표시','마지막 카드에 자료 출처 모음']},
+  {id:'smore',name:'스모어 설문·유형 테스트',short:'질문에 참여하며 쟁점을 이해하는 콘텐츠',tool:'스모어 열기',url:'https://home.smore.im/',check:['문항이 탐구 개념과 연결되는지 확인','개인정보는 최소화하고 이름·연락처는 수집하지 않기','소수 응답을 전체 학생의 생각처럼 일반화하지 않기','결과 화면에 해설·근거·출처 제시']},
+  {id:'aiDebate',name:'AI와 관점별 토론',short:'서로 다른 이론·입장을 맡겨 주장과 반론 비교',tool:'',url:'',check:['AI에 서로 다른 관점과 역할을 분명히 부여','각 주장 옆에 사실 확인 결과 표시','AI 답변을 그대로 결론으로 사용하지 않기','마지막에 내가 판단한 결론과 수정한 내용을 제시']},
+  {id:'infographic',name:'데이터 인포그래픽',short:'검증된 통계와 핵심 해석을 한눈에 표현',tool:'Canva 열기',url:'https://www.canva.com/',check:['통계 1~3개만 골라 핵심을 선명하게 표현','수치마다 기관·연도·단위 표시','그래프가 과장되지 않도록 축과 범위 확인','수치가 의미하는 바를 자신의 문장으로 해석']},
+  {id:'video',name:'영상·오디오 콘텐츠',short:'3~5분 분량으로 질문과 근거를 설명',tool:'',url:'',check:['대본에 질문·근거·결론을 모두 포함','자료 화면에 출처 자막 표시','인터뷰 대상의 동의와 개인정보 보호','배경음악·이미지의 저작권 확인']},
+  {id:'policy',name:'정책 제안서',short:'문제와 근거를 바탕으로 실행 가능한 해결책 제안',tool:'Google 문서 열기',url:'https://docs.new',check:['문제 상황과 영향을 구체적으로 설명','자료를 근거로 정책 필요성 제시','대상·실행 주체·방법·예산 또는 현실적 조건 포함','예상되는 반론과 보완책 제시']},
+  {id:'other',name:'그 밖의 결과물',short:'전시물, 웹페이지, 퀴즈 등 주제에 맞게 직접 설계',tool:'',url:'',check:['선택한 형식이 탐구 질문을 잘 전달하는지 설명','자료와 교과 개념이 결과물에 실제로 드러나게 구성','출처와 자신의 판단을 구분','교사가 열람 가능한 링크 또는 파일 형태로 정리']}
+];
+
+
+const RESEARCH_METHODS = [
+  {id:'literature',name:'문헌연구',short:'도서·학술논문·연구보고서·공공기관 자료·신문기사를 읽고 비교',fit:'현상의 배경, 기존 주장, 통계와 사례를 먼저 파악할 때 적합',care:'작성 기관·작성자·발행일·근거·자료의 목적을 확인하고 한 종류의 자료에만 의존하지 않기'},
+  {id:'survey',name:'질문지법·설문조사',short:'여러 사람에게 같은 문항을 제시해 응답 경향을 확인',fit:'학생들의 경험이나 의견이 어느 정도 나타나는지 살펴볼 때 적합',care:'이름·연락처 등 불필요한 개인정보를 받지 않고, 응답자 수가 적으면 전체 학생으로 일반화하지 않기'},
+  {id:'interview',name:'면접법',short:'소수의 참여자에게 경험과 이유를 자세히 질문',fit:'수치만으로 알기 어려운 생각, 의미, 경험을 깊이 이해할 때 적합',care:'사전에 목적과 사용 방법을 알리고 동의를 받으며, 실명 대신 익명으로 정리하기'},
+  {id:'observation',name:'관찰법',short:'정해진 시간과 기준에 따라 일상 장면이나 행동을 기록',fit:'말로 한 응답과 실제 행동의 차이, 상황 속 상호 작용을 볼 때 적합',care:'몰래 촬영·녹음하지 않고 사적 공간은 관찰하지 않으며 관찰 기준을 먼저 정하기'},
+  {id:'content',name:'콘텐츠 분석',short:'광고·뉴스·영상·SNS 게시물의 표현과 메시지를 기준에 따라 분류',fit:'미디어가 특정 집단이나 현상을 어떻게 표현하는지 비교할 때 적합',care:'자료를 고른 기준과 기간을 밝히고, 일부 게시물만 보고 전체 경향처럼 단정하지 않기'},
+  {id:'ai',name:'AI와 관점별 토론 후 사실 확인',short:'AI에 서로 다른 이론·입장을 맡겨 주장과 반론을 만들고 원자료로 검증',fit:'기능론·갈등론처럼 여러 관점을 비교하거나 반론을 찾을 때 보조적으로 활용',care:'AI 답변을 자료 출처로 쓰지 않고 통계·사실·인용은 신뢰할 수 있는 원문에서 다시 확인하기'}
+];
+
+const STEPS = [
+  {id:'r1', title:'탐구 주제와 출발점', desc:'탐구 제목을 정하고, 수업이나 일상에서 왜 이 질문이 생겼는지 씁니다.',
+   bad:'사회 문제에 관심이 있어서 이 주제를 골랐다.',
+   good:'기능론과 갈등론을 배우며 같은 학교 규칙을 학생과 교사가 다르게 평가하는 이유가 궁금해졌다. 규칙의 필요성뿐 아니라 누가 결정하고 어떤 의미를 부여하는지도 살펴보고 싶었다.',
+   frame:'수업에서 ___을 배우며/일상에서 ___을 경험하며 ___이 궁금해졌다. 이전에는 ___라고 생각했지만, ___을 확인할 필요가 있다고 보았다.'},
+  {id:'r2', title:'핵심 탐구 질문', desc:'자료로 확인할 수 있고, 여러 관점에서 답이 달라질 수 있는 질문을 한 문장으로 만듭니다.',
+   bad:'스마트폰 규칙이란 무엇인가?',
+   good:'학교 스마트폰 사용 제한을 기능론과 갈등론은 어떻게 다르게 설명하며, 어느 관점이 학생과 교사의 입장 차이를 더 잘 설명하는가?',
+   frame:'___은/는 ___에 어떤 영향을 미치는가? / ___ 관점과 ___ 관점은 ___을 어떻게 다르게 설명하는가?'},
+  {id:'r3', title:'교과 개념과 나의 예상', desc:'관련 개념을 분석 기준으로 정하고, 자료를 보기 전 예상도 함께 씁니다.',
+   bad:'관련 개념은 기능론이고, 규칙은 좋을 것 같다.',
+   good:'기능론은 규칙이 학습 질서에 기여하는 부분을 살피는 기준으로, 갈등론은 규칙 결정 권한의 차이를 살피는 기준으로 사용하겠다. 처음에는 제한이 강할수록 학습에 도움이 될 것이라고 예상한다.',
+   frame:'이 탐구는 ___ 단원의 ___ 개념과 연결된다. 이 개념으로 자료의 ___을 살피겠다. 조사 전에는 ___라고 예상하며, 그 이유는 ___이다.'},
+  {id:'r4', title:'탐구 방법과 자료 계획', desc:'문헌연구, 질문지법, 면접법 등에서 알맞은 방법을 고르고 실제 실행 순서를 계획합니다.',
+   bad:'설문도 하고 인터넷에서 자료도 많이 찾아본다.',
+   good:'먼저 도서·연구보고서·신문기사로 학교 스마트폰 규칙의 배경과 쟁점을 정리한 뒤, 학생 15명에게 익명 질문지법을 실시하겠다. 문항은 규칙의 필요성, 불편, 개선 의견으로 구성하고, 응답 수가 적어 전체 학생에게 일반화하기 어렵다는 점을 밝히겠다.',
+   frame:'먼저 ___ 방법으로 ___을 확인하고, 이어서 ___ 방법으로 ___을 알아보겠다. 대상/자료는 ___이며, ___ 기준으로 비교하겠다. 동의·익명성·자료의 한계는 ___ 방식으로 확인하겠다.'},
+  {id:'sources', title:'자료 조사', desc:'선택한 주제의 자료 사이트와 추천 도서를 확인하고, 실제로 읽은 자료 3개를 한눈에 기록합니다.',
+   bad:'자료: 인터넷 기사 / 내용: 문제가 심각하다고 했다.',
+   good:'교육부, 「학교 스마트기기 사용 안내」, 2025. 핵심 내용은 학교 규칙의 목적과 적용 원칙이며, 내 질문에서 규칙의 기능을 설명한다. 다만 학생 경험을 직접 조사한 자료는 아니라는 한계가 있다.',
+   frame:'[기관·작성자 / 제목 / 날짜·링크]를 쓰고, 아래 칸에 핵심 내용·내 질문과의 연결·믿을 때 주의할 점을 자연스럽게 이어서 작성한다.'},
+  {id:'r6', title:'비교·분석', desc:'자료들의 공통점과 차이점을 찾고, 교과 개념을 실제 해석에 사용합니다.',
+   bad:'자료를 보니 규칙이 필요하다는 것을 알았다.',
+   good:'두 자료 모두 학습 집중을 강조했지만 학생 의견 자료는 긴급 연락과 자율성 문제를 더 강조했다. 기능론은 질서 유지 측면을 설명하지만, 결정 과정의 권한 차이는 갈등론이 더 잘 드러낸다.',
+   frame:'자료 A와 B의 공통점은 ___이고 차이점은 ___이다. 이를 ___ 개념으로 보면 ___. 다만 이 해석은 ___을 충분히 설명하지 못한다.'},
+  {id:'r7', title:'최종 답과 결과물 만들기', desc:'핵심 질문에 직접 답한 뒤, 소논문·카드뉴스·스모어·AI 토론 등 가장 알맞은 표현 형식을 선택합니다.',
+   bad:'결론적으로 이 문제는 해결해야 한다. 예쁘게 카드뉴스를 만들었다.',
+   good:'스마트폰 제한은 학습 환경 유지에는 도움이 되지만 학생 의견이 배제되면 갈등이 커질 수 있다. 따라서 시간·장소별 기준과 예외 절차가 필요하다. 이 결론을 기능론과 갈등론의 차이가 드러나는 8장 카드뉴스로 표현하고, 마지막 카드에 자료 출처와 탐구의 한계를 제시하겠다.',
+   frame:'탐구 결과 나는 ___라고 답한다. 핵심 근거는 ___과 ___이다. 반론은 ___이며 한계는 ___이다. 이 내용을 ___ 형식으로 표현하며, 결과물에서는 ___이 잘 드러나게 하겠다.'},
+  {id:'r8', title:'자기평가', desc:'생각의 변화, 개념 활용, 자료 판단, 한계, 새 질문, AI 활용을 하나의 글로 연결합니다.',
+   bad:'많이 배웠고 생각이 바뀌었다. AI도 참고했다.',
+   good:'처음에는 제한이 강할수록 좋다고 생각했지만, 학생 의견 자료를 읽고 규칙의 결정 과정이 중요하다는 점을 알게 되었다. 기능론과 갈등론을 실제 자료 비교 기준으로 사용했고, 출처 없는 글은 제외했다. 조사 대상이 일부 학교에 한정된 점은 한계다. 이후 규칙 결정 참여가 수용도에 미치는 영향을 더 알아보고 싶다. AI는 질문 후보를 만드는 데만 사용했으며 통계와 결론은 원문 확인 후 직접 판단했다.',
+   frame:'탐구 전에는 ___라고 생각했으나 ___ 자료 때문에 ___라고 바뀌었다. ___ 개념을 ___ 분석에 활용했다. 자료는 ___ 기준으로 판단했다. 한계는 ___이며 새 질문은 ___이다. AI는 ___ 단계에서 사용했고, ___은 직접 확인·수정했다.'}
+];
+
+const API_URL=String(window.BANGOK_CONFIG?.apiUrl||'').trim();
+const REMEMBERED_CODE_KEY='bangok_samun_remembered_code_v4';
+let selectedTopicId=null, activeStep=0, cloudReady=false, saveTimer=null, syncTimer=null, lastCloudSignature='';
+let accessCode='', studentProfile=null, isSaving=false, saveQueued=false;
+const pendingPosts=new Map();
+function apiConfigured(){return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(API_URL);}
+function normalizeAccessCode(value=''){return String(value).trim().toUpperCase().replace(/\s+/g,'');}
+function simpleHash(value=''){let h=2166136261;for(const ch of value){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+function storageKey(){return `bangok_samun_research_v4_${simpleHash(accessCode)}`;}
+
+function esc(s=''){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function byId(id){return document.getElementById(id)}
+function setLoginStatus(message,type=''){const el=byId('loginStatus');if(!el)return;el.textContent=message;el.className='login-status '+type;}
+function apiJsonp(action,params={}){return new Promise((resolve,reject)=>{if(!apiConfigured())return reject(new Error('Apps Script 주소가 설정되지 않았습니다.'));const callback=`bangokJsonp_${Date.now()}_${Math.random().toString(36).slice(2)}`;const script=document.createElement('script');let finished=false;const cleanup=()=>{if(finished)return;finished=true;delete window[callback];script.remove();clearTimeout(timer);};window[callback]=data=>{cleanup();data?.ok?resolve(data):reject(new Error(data?.message||'서버 요청에 실패했습니다.'));};const qs=new URLSearchParams({action,callback,...params});script.src=`${API_URL}${API_URL.includes('?')?'&':'?'}${qs.toString()}`;script.onerror=()=>{cleanup();reject(new Error('서버에 연결하지 못했습니다.'));};document.head.appendChild(script);const timer=setTimeout(()=>{cleanup();reject(new Error('서버 응답 시간이 초과되었습니다.'));},15000);});}
+function postToBackend(action,params={}){return new Promise((resolve,reject)=>{if(!apiConfigured())return reject(new Error('Apps Script 주소가 설정되지 않았습니다.'));const requestId=`req_${Date.now()}_${Math.random().toString(36).slice(2)}`;const form=document.createElement('form');form.method='POST';form.action=API_URL;form.target='bangokSaveFrame';form.hidden=true;const values={action,requestId,...params};Object.entries(values).forEach(([name,value])=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=String(value??'');form.appendChild(input);});document.body.appendChild(form);const timer=setTimeout(()=>{pendingPosts.delete(requestId);form.remove();reject(new Error('저장 응답 시간이 초과되었습니다.'));},18000);pendingPosts.set(requestId,{resolve,reject,timer,form});form.submit();});}
+window.addEventListener('message',event=>{const data=event.data;if(!data||data.source!=='bangok-inquiry'||!data.requestId)return;const pending=pendingPosts.get(data.requestId);if(!pending)return;clearTimeout(pending.timer);pending.form.remove();pendingPosts.delete(data.requestId);data.ok?pending.resolve(data):pending.reject(new Error(data.message||'서버 저장에 실패했습니다.'));});
+function showTopicSection(){byId('topicSection').scrollIntoView({behavior:'smooth'});}
+function showToast(message){const t=byId('toast');if(!t)return;t.textContent=message;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),2200);}
+function copyText(text,message='검색어를 복사했습니다.'){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).catch(()=>{});showToast(message);}
+function libraryUrl(query){return `https://read365.edunet.net/SchoolSearchResult?neisCode=I100000200&provCode=I10&schoolName=${encodeURIComponent('반곡고등학교')}&searchType=&searchKeyword=${encodeURIComponent(query)}`;}
+function getGuide(topicId){return TOPIC_GUIDES[topicId]||{query:'사회와 문화',sites:['riss','kosis','bigkinds'],books:['socEssay','socCulture']};}
+function openResearchSite(encodedUrl,encodedKeyword){const url=decodeURIComponent(encodedUrl),keyword=decodeURIComponent(encodedKeyword);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(keyword).catch(()=>{});const target=url.includes('{q}')?url.replace('{q}',encodeURIComponent(keyword)):url;window.open(target,'_blank','noopener');showToast(`검색어 “${keyword}”를 복사했습니다. 열린 사이트 검색창에 붙여 넣으세요.`);}
+function resourceGuideHtml(t,compact=false){
+  const g=getGuide(t.id),sites=g.sites.map(id=>SITE_CATALOG[id]).filter(Boolean),books=g.books.map(id=>BOOK_CATALOG[id]).filter(Boolean);
+  return `<div class="guide-shell ${compact?'compact':''}"><div class="guide-keyword"><strong>추천 검색어</strong><code>${esc(g.query)}</code><button class="mini-btn" type="button" onclick="copyText(decodeURIComponent('${encodeURIComponent(g.query)}'),'추천 검색어를 복사했습니다.')">복사</button><a class="mini-btn book" target="_blank" rel="noopener" href="${libraryUrl(g.query)}">학교 도서관에서 주제 검색</a></div><div class="guide-columns"><div class="guide-card"><h5>자료를 찾기 좋은 사이트</h5><div class="resource-list">${sites.map(s=>`<div class="resource-item"><div><strong>${esc(s.name)}</strong><small>${esc(s.desc)}</small></div><button type="button" class="mini-btn" onclick="openResearchSite('${encodeURIComponent(s.url)}','${encodeURIComponent(g.query)}')">검색</button></div>`).join('')}</div></div><div class="guide-card"><h5>추천 도서 · 반곡고 도서관 검색</h5><div class="book-list">${books.map(b=>`<div class="book-item"><div><strong>『${esc(b.title)}』 · ${esc(b.author)}</strong><small>${esc(b.why)}</small></div><a class="mini-btn book" target="_blank" rel="noopener" href="${libraryUrl(b.title)}">소장 검색</a></div>`).join('')}</div><small style="display:block;margin-top:8px;color:var(--muted)">추천 도서의 실제 소장 여부와 대출 상태는 검색 결과에서 확인하세요.</small></div></div></div>`;
+}
+function renderSelectedResources(t){const box=byId('selectedResources');if(box)box.innerHTML=resourceGuideHtml(t);}
+function renderSourceGuide(){const box=byId('sourceGuide');if(!box)return;const t=topics.find(x=>x.id===selectedTopicId);box.innerHTML=t?resourceGuideHtml(t,true):'<div class="notice"><strong>자료 길잡이를 사용하려면</strong> 위의 성취기준별 주제 카드에서 주제를 먼저 선택하세요. 직접 정한 주제라면 RISS·KOSIS·빅카인즈에서 핵심어를 짧게 검색해 보세요.</div>';}
+
+function renderTopics(){
+  const q=(byId('topicSearch').value||'').trim().toLowerCase(), unit=byId('unitFilter').value;
+  const list=topics.filter(t=>{const g=getGuide(t.id);const hay=[t.title,t.question,t.concepts,t.code,t.unitName,t.standard,...t.keywords,g.query].join(' ').toLowerCase();return(unit==='all'||t.unit===unit)&&(!q||hay.includes(q));});
+  byId('topicGrid').innerHTML=list.map(t=>`<article class="topic-card ${selectedTopicId===t.id?'selected':''}">
+    <div class="topic-top"><div><span class="topic-code">${esc(t.code)}</span><div class="topic-unit">${esc(t.unitName)}</div></div><button class="btn primary" onclick="selectTopic('${t.id}')">선택</button></div>
+    <h3>${esc(t.title)}</h3><div class="question">${esc(t.question)}</div><div class="concepts"><strong>연결 개념:</strong> ${esc(t.concepts)}</div>
+    <div class="keyword-row">${t.keywords.map(k=>`<a class="keyword-link" target="_blank" rel="noopener" href="${libraryUrl(k)}">📚 ${esc(k)}</a>`).join('')}</div>
+    <details><summary>자료 사이트·추천 도서 보기</summary>${resourceGuideHtml(t,true)}</details>
+    <details><summary>탐구를 더 깊게 하는 방법</summary>${t.paths.map(p=>`<div class="path"><strong>${esc(p[0])}</strong><ol>${p[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}</details>
+  </article>`).join('')||'<div class="notice">검색 결과가 없습니다. 검색어를 줄여 보세요.</div>';
+}
+function selectTopic(id){selectedTopicId=id;const t=topics.find(x=>x.id===id);byId('selectedBox').classList.add('show');byId('selectedTitle').textContent=t.code+' '+t.title;byId('selectedQuestion').textContent='핵심 질문: '+t.question;byId('selectedConcepts').textContent='연결 개념: '+t.concepts;renderSelectedResources(t);renderSourceGuide();renderTopics();saveLocal();byId('selectedBox').scrollIntoView({behavior:'smooth',block:'center'});}
+function applySelectedTopic(){if(!selectedTopicId)return;const t=topics.find(x=>x.id===selectedTopicId);if((byId('title').value||byId('r2').value||byId('r3').value)&&!confirm('이미 작성한 제목·질문·개념이 있습니다. 선택한 주제로 바꿀까요?'))return;byId('title').value=t.title;byId('r2').value=t.question;byId('r3').value=`관련 단원: ${t.unitName}\n연결 개념: ${t.concepts}\n이 개념을 자료 비교와 해석의 기준으로 사용하겠다.\n조사 전 예상: `;setActiveStep(0);onAnyInput();byId('reportSection').scrollIntoView({behavior:'smooth'});}
+
+function renderStepper(){byId('stepper').innerHTML=STEPS.map((s,i)=>`<button class="step-tab" id="tab${i}" onclick="setActiveStep(${i})">${i+1}. ${s.title}</button>`).join('');}
+function helpHtml(s){return `<details class="help-box"><summary>나쁜 예시·좋은 예시·문장 틀 보기</summary><div class="example-grid"><div class="example bad"><strong>피해야 할 예시</strong><br>${esc(s.bad)}</div><div class="example good"><strong>좋은 예시</strong><br>${esc(s.good)}</div></div><div class="frame"><strong>문장 틀</strong><br>${esc(s.frame)}</div></details>`;}
+function renderSteps(){
+  byId('steps').innerHTML=STEPS.map((s,i)=>{
+    let body='';
+    if(i===0) body=`<div class="field"><label for="title">탐구 제목</label><input id="title" class="input saveable" placeholder="탐구할 사회·문화 현상이 드러나는 제목"></div><textarea id="r1" class="saveable" placeholder="수업이나 일상에서 궁금증이 생긴 장면과 탐구할 이유를 작성하세요."></textarea><div class="count" id="r1Count">0자</div>`;
+    else if(i===3) body=`<div class="method-warning"><strong>방법을 많이 고르는 것이 좋은 탐구는 아닙니다.</strong> 먼저 문헌연구로 배경을 파악하고, 질문에 꼭 필요할 때 질문지법·면접법·관찰법·콘텐츠 분석 중 하나를 더하는 방식이 적절합니다.</div><input type="hidden" id="researchMethods" class="saveable"><div id="methodGrid" class="method-grid">${RESEARCH_METHODS.map(m=>`<button type="button" class="method-card" data-method-id="${m.id}" onclick="toggleResearchMethod('${m.id}')"><strong>${esc(m.name)}</strong><small>${esc(m.short)}</small><em>언제? ${esc(m.fit)}</em></button>`).join('')}</div><div id="methodGuide" class="method-guide"><h4>탐구 방법을 하나 이상 선택하세요.</h4><p>선택하면 실행할 때 주의할 점이 표시됩니다.</p></div><div class="field"><label for="r4">내 탐구 실행 계획</label><textarea id="r4" class="saveable" placeholder="선택한 방법을 실제로 누구에게, 어떤 자료로, 어떤 순서로 실시할지 적으세요."></textarea><div class="count" id="r4Count">0자</div></div>`;
+    else if(i===4) body=`<div id="sourceGuide" class="inline-guide"></div><div class="source-tip"><strong>자료 3개를 서로 다르게 구성해 보세요.</strong> 예: 공식 통계·정책 자료 1개 + 기사나 당사자 사례 1개 + 논문·보고서·도서 1개. 검색 결과를 그대로 복사하지 말고 실제로 읽은 자료만 기록합니다.</div><div class="source-grid">${[1,2,3].map(n=>`<div class="source-card"><h4>자료 ${n}</h4><input id="source${n}Info" class="input saveable" placeholder="기관·작성자 / 제목 / 날짜·링크"><textarea id="source${n}Notes" class="saveable" placeholder="핵심 내용, 내 질문과의 연결, 자료의 한계나 주의할 점을 한 글로 정리하세요."></textarea><div class="count" id="source${n}Count">0자</div></div>`).join('')}</div>`;
+    else if(i===6) body=`<div class="result-note"><strong>결과물 형식은 표현 방법입니다.</strong> 어떤 형식을 골라도 1~6단계에서 조사한 자료와 교과 개념, 자신의 분석이 실제 결과물에 드러나야 합니다.</div><input type="hidden" id="resultType" class="saveable"><div id="resultTypeGrid" class="result-type-grid">${RESULT_TYPES.map(r=>`<button type="button" class="result-type-card" data-result-type="${r.id}" onclick="selectResultType('${r.id}')"><strong>${esc(r.name)}</strong><small>${esc(r.short)}</small></button>`).join('')}</div><div id="resultTypeGuide" class="result-guide"><h4>결과물 형식을 선택하세요.</h4><p>선택하면 반드시 들어가야 할 구성이 표시됩니다.</p></div><div class="result-meta-grid"><div class="field"><label for="resultTitle">결과물 제목</label><input id="resultTitle" class="input saveable" placeholder="예: 교실의 스마트폰 규칙, 누구를 위한 것인가"></div><div class="field"><label for="resultLink">결과물 링크 또는 파일명</label><input id="resultLink" class="input saveable" placeholder="공유 링크 또는 제출할 파일명"></div></div><div class="field"><label for="r7">핵심 질문에 대한 최종 답과 결과물 구성 설명</label><textarea id="r7" class="saveable" placeholder="결론, 핵심 근거, 반론, 한계를 정리하고 선택한 결과물에 어떻게 표현했는지 적으세요."></textarea><div class="count" id="r7Count">0자</div></div>`;
+    else if(i===7) body=`<div class="hint-chips"><span>생각의 변화</span><span>교과 개념 활용</span><span>자료 신뢰성 판단</span><span>탐구의 한계</span><span>새로운 질문</span><span>AI 활용·검증</span></div><textarea id="r8" class="saveable" placeholder="위 여섯 내용을 하나의 자연스러운 자기평가 글로 연결하세요."></textarea><div class="count" id="r8Count">0자</div>`;
+    else {const id=s.id;body=`<textarea id="${id}" class="saveable" placeholder="여기에 작성하세요."></textarea><div class="count" id="${id}Count">0자</div>`;}
+    return `<section class="step-card" id="step${i}"><div class="step-title"><div class="num">${i+1}</div><div><h3>${esc(s.title)}</h3><p>${esc(s.desc)}</p></div></div>${helpHtml(s)}${body}<div class="nav-row"><button class="btn" ${i===0?'disabled':''} onclick="setActiveStep(${i-1})">이전</button><button class="btn primary" onclick="${i===7?'openPreview()':`setActiveStep(${i+1})`}">${i===7?'최종본 보기':'다음'}</button></div></section>`;
+  }).join('');
+  renderSourceGuide();
+  updateResultTypeUI();
+}
+function selectedMethodIds(){return (byId('researchMethods')?.value||'').split(',').map(x=>x.trim()).filter(Boolean);}
+function toggleResearchMethod(id){const set=new Set(selectedMethodIds());set.has(id)?set.delete(id):set.add(id);if(byId('researchMethods'))byId('researchMethods').value=[...set].join(',');updateResearchMethodUI();onAnyInput();}
+function updateResearchMethodUI(){const ids=selectedMethodIds();document.querySelectorAll('[data-method-id]').forEach(el=>el.classList.toggle('selected',ids.includes(el.dataset.methodId)));const guide=byId('methodGuide');if(!guide)return;const chosen=RESEARCH_METHODS.filter(m=>ids.includes(m.id));if(!chosen.length){guide.innerHTML='<h4>탐구 방법을 하나 이상 선택하세요.</h4><p>선택하면 실행할 때 주의할 점이 표시됩니다.</p>';return;}guide.innerHTML=`<h4>선택한 방법: ${chosen.map(m=>esc(m.name)).join(' + ')}</h4><ul>${chosen.map(m=>`<li><strong>${esc(m.name)}</strong>: ${esc(m.care)}</li>`).join('')}</ul>`;}
+function selectResultType(id){const hidden=byId('resultType');if(hidden)hidden.value=id;updateResultTypeUI();onAnyInput();}
+function updateResultTypeUI(){const id=byId('resultType')?.value||'';document.querySelectorAll('[data-result-type]').forEach(el=>el.classList.toggle('selected',el.dataset.resultType===id));const guide=byId('resultTypeGuide'),r=RESULT_TYPES.find(x=>x.id===id);if(!guide)return;if(!r){guide.innerHTML='<h4>결과물 형식을 선택하세요.</h4><p>선택하면 반드시 들어가야 할 구성이 표시됩니다.</p>';return;}guide.innerHTML=`<h4>${esc(r.name)} 구성 안내</h4><ul>${r.check.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.url?`<a class="btn tool-link" target="_blank" rel="noopener" href="${r.url}">${esc(r.tool)}</a>`:''}`;}
+function setActiveStep(i){activeStep=Math.max(0,Math.min(7,i));document.querySelectorAll('.step-card').forEach((el,idx)=>el.classList.toggle('active',idx===activeStep));document.querySelectorAll('.step-tab').forEach((el,idx)=>el.classList.toggle('active',idx===activeStep));if(activeStep===3)updateResearchMethodUI();if(activeStep===4)renderSourceGuide();if(activeStep===6)updateResultTypeUI();saveLocal(false);updateProgress();}
+
+function fieldIds(){return ['studentGrade','studentClass','studentNumber','studentName','title','r1','r2','r3','researchMethods','r4','source1Info','source1Notes','source2Info','source2Notes','source3Info','source3Notes','r6','resultType','resultTitle','resultLink','r7','r8'];}
+function collectData(){const fields={};fieldIds().forEach(id=>fields[id]=byId(id)?.value||'');const t=topics.find(x=>x.id===selectedTopicId);return {version:'4.0-github',updatedAt:new Date().toISOString(),selectedTopicId,selectedCode:t?.code||'',selectedUnit:t?.unitName||'',selectedTopicTitle:t?.title||'',activeStep,fields,progress:calculateProgress()};}
+function restoreData(data){if(!data)return;selectedTopicId=data.selectedTopicId||null;activeStep=Number.isInteger(data.activeStep)?data.activeStep:0;Object.entries(data.fields||{}).forEach(([id,v])=>{if(byId(id))byId(id).value=v||'';});if(selectedTopicId){const t=topics.find(x=>x.id===selectedTopicId);if(t){byId('selectedBox').classList.add('show');byId('selectedTitle').textContent=t.code+' '+t.title;byId('selectedQuestion').textContent='핵심 질문: '+t.question;byId('selectedConcepts').textContent='연결 개념: '+t.concepts;renderSelectedResources(t);}}renderTopics();renderSourceGuide();updateResearchMethodUI();updateResultTypeUI();setActiveStep(activeStep);updateAll();}
+function saveLocal(touch=true){if(!accessCode)return collectData();const data=collectData();const key=storageKey();if(!touch){const old=JSON.parse(localStorage.getItem(key)||'null');if(old?.updatedAt)data.updatedAt=old.updatedAt;}localStorage.setItem(key,JSON.stringify(data));setSyncState('ok','이 브라우저에 저장됨');return data;}
+function loadLocal(){if(!accessCode)return null;try{return JSON.parse(localStorage.getItem(storageKey())||'null');}catch(e){return null;}}
+function onAnyInput(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveLocal();updateAll();scheduleCloudSync();},300);}
+function scheduleCloudSync(){if(!cloudReady||!accessCode)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncCloud(),3000);setSyncState('wait','스프레드시트 자동 저장 대기 중');}
+function requiredIdentity(){return !!(studentProfile&&studentProfile.name&&accessCode);}
+async function syncCloud(force=false){
+  if(!apiConfigured()||!cloudReady||!accessCode){setSyncState('err','서버 연결을 확인하세요.');return;}
+  const data=saveLocal();if(!requiredIdentity()){setSyncState('wait','학생 정보를 불러오는 중');return;}
+  const signature=JSON.stringify(data);if(!force&&signature===lastCloudSignature)return;
+  if(isSaving){saveQueued=true;return;}
+  isSaving=true;setSyncState('wait','교사 스프레드시트에 저장 중');
+  try{const res=await postToBackend('save',{accessCode,payload:JSON.stringify(data)});lastCloudSignature=signature;setSyncState('ok',`스프레드시트 저장됨 ${res.savedAt||''}`);}catch(error){setSyncState('err','클라우드 저장 실패 · 브라우저 저장은 유지됨');console.error(error);}finally{isSaving=false;if(saveQueued){saveQueued=false;syncCloud(true);}}
+}
+function syncNow(){saveLocal();updateAll();syncCloud(true);}
+function setSyncState(type,text){byId('syncDot').className='dot '+(type||'');byId('syncText').textContent=text;}
+function applyProfile(profile){studentProfile=profile||{};const map={studentGrade:profile?.grade||'2',studentClass:profile?.studentClass||'',studentNumber:profile?.number||'',studentName:profile?.name||''};Object.entries(map).forEach(([id,value])=>{const el=byId(id);if(el)el.value=value;});byId('loginBadge').textContent=`${profile?.studentClass||''}반 ${profile?.number||''}번 ${profile?.name||'학생'}`;}
+async function loginWithCode(){
+  const input=byId('accessCodeInput'),button=byId('loginButton');const code=normalizeAccessCode(input.value);
+  if(!apiConfigured()){byId('apiConfigWarning').hidden=false;setLoginStatus('교사용 서버 주소가 설정되지 않았습니다.','err');return;}
+  if(!code){setLoginStatus('개인 접속 코드를 입력하세요.','err');return;}
+  button.disabled=true;setLoginStatus('내 기록을 확인하고 있습니다.');
+  try{const res=await apiJsonp('load',{accessCode:code});accessCode=code;applyProfile(res.profile);if(byId('rememberCode').checked)localStorage.setItem(REMEMBERED_CODE_KEY,code);else localStorage.removeItem(REMEMBERED_CODE_KEY);sessionStorage.setItem(REMEMBERED_CODE_KEY,code);const local=loadLocal(),remote=res.data||null;byId('loginPanel').hidden=true;byId('appShell').hidden=false;if(remote&&(!local||new Date(remote.updatedAt)>new Date(local.updatedAt))){localStorage.setItem(storageKey(),JSON.stringify(remote));restoreData(remote);}else if(local)restoreData(local);else{setActiveStep(0);updateAll();}cloudReady=true;lastCloudSignature=remote?JSON.stringify(remote):'';setSyncState('ok',remote?'스프레드시트 기록 불러옴':'새 기록 시작');setLoginStatus('');if(local&&(!remote||new Date(local.updatedAt)>new Date(remote.updatedAt)))scheduleCloudSync();}
+  catch(error){setLoginStatus(error.message||'접속 코드 확인에 실패했습니다.','err');}
+  finally{button.disabled=false;}
+}
+function logoutStudent(){saveLocal();if(cloudReady)syncCloud(true);sessionStorage.removeItem(REMEMBERED_CODE_KEY);accessCode='';studentProfile=null;cloudReady=false;selectedTopicId=null;lastCloudSignature='';byId('appShell').hidden=true;byId('loginPanel').hidden=false;byId('accessCodeInput').value=localStorage.getItem(REMEMBERED_CODE_KEY)||'';setLoginStatus('로그아웃했습니다.','ok');window.scrollTo({top:0,behavior:'smooth'});}
+function stepComplete(i){
+  const val=id=>(byId(id)?.value||'').trim();
+  if(i===0)return !!(val('title')&&val('r1'));
+  if(i===1)return !!val('r2'); if(i===2)return !!val('r3'); if(i===3)return !!(val('researchMethods')&&val('r4'));
+  if(i===4)return [1,2,3].every(n=>val(`source${n}Info`)&&val(`source${n}Notes`));
+  if(i===5)return !!val('r6'); if(i===6)return !!(val('resultType')&&val('r7')); return !!val('r8');
+}
+function calculateProgress(){return STEPS.filter((_,i)=>stepComplete(i)).length;}
+function updateProgress(){const done=calculateProgress();byId('progressBar').style.width=(done/8*100)+'%';byId('progressText').textContent=`${done} / 8 단계 작성`;document.querySelectorAll('.step-tab').forEach((el,i)=>el.classList.toggle('done',stepComplete(i)));}
+function updateCounts(){['r1','r2','r3','r4','r6','r7','r8'].forEach(id=>{const e=byId(id+'Count');if(e)e.textContent=(byId(id)?.value.length||0)+'자';});[1,2,3].forEach(n=>byId(`source${n}Count`).textContent=(byId(`source${n}Notes`).value.length||0)+'자');}
+function updateLabels(){const name=byId('studentName').value.trim();byId('studentLabel').textContent=name?`${byId('studentGrade').value}학년 ${byId('studentClass').value}반 ${byId('studentNumber').value}번 ${name}`:'학생 정보를 입력해 주세요.';const t=topics.find(x=>x.id===selectedTopicId);byId('topicLabel').textContent=t?`${t.code} ${t.unitName}`:'주제를 선택하거나 직접 입력할 수 있습니다.';}
+function updateAll(){updateCounts();updateProgress();updateLabels();updateResearchMethodUI();updateResultTypeUI();}
+
+function buildReport(){
+  const v=id=>(byId(id)?.value||'').trim(),t=topics.find(x=>x.id===selectedTopicId),result=RESULT_TYPES.find(x=>x.id===v('resultType')),methodNames=RESEARCH_METHODS.filter(m=>selectedMethodIds().includes(m.id)).map(m=>m.name).join(', ');
+  return `사회와 문화 자율 탐구 기록\n학생: ${v('studentGrade')}학년 ${v('studentClass')}반 ${v('studentNumber')}번 ${v('studentName')}\n성취기준: ${t?t.code+' '+t.unitName:'직접 설정'}\n\n1. 탐구 주제와 출발점\n탐구 제목: ${v('title')||'(미작성)'}\n${v('r1')||'(미작성)'}\n\n2. 핵심 탐구 질문\n${v('r2')||'(미작성)'}\n\n3. 교과 개념과 나의 예상\n${v('r3')||'(미작성)'}\n\n4. 탐구 방법과 자료 계획\n선택한 방법: ${methodNames||'(미선택)'}\n${v('r4')||'(미작성)'}\n\n5. 자료 조사\n${[1,2,3].map(n=>`자료 ${n}: ${v(`source${n}Info`)||'(미작성)'}\n${v(`source${n}Notes`)||'(미작성)'}`).join('\n\n')}\n\n6. 비교·분석\n${v('r6')||'(미작성)'}\n\n7. 최종 답과 결과물\n결과물 유형: ${result?.name||'(미선택)'}\n결과물 제목: ${v('resultTitle')||'(미작성)'}\n결과물 링크·파일명: ${v('resultLink')||'(미작성)'}\n${v('r7')||'(미작성)'}\n\n8. 자기평가\n${v('r8')||'(미작성)'}`;
+}
+function openPreview(){byId('preview').textContent=buildReport();byId('previewDialog').showModal();}
+function downloadText(){const blob=new Blob([buildReport()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`사회와문화_자율탐구_${byId('studentClass').value}반_${byId('studentNumber').value}번_${byId('studentName').value||'학생'}.txt`;a.click();URL.revokeObjectURL(a.href);}
+async function resetMyData(){if(!accessCode)return;if(!confirm('현재 학생의 브라우저 기록과 교사 스프레드시트 기록을 모두 비울까요? 이 작업은 되돌릴 수 없습니다.'))return;localStorage.removeItem(storageKey());try{await postToBackend('delete',{accessCode});showToast('내 기록을 초기화했습니다.');location.reload();}catch(error){alert('서버 기록 삭제에 실패했습니다. 브라우저 기록만 비웠습니다.');location.reload();}}
+
+renderTopics();renderStepper();renderSteps();
+byId('topicSearch').addEventListener('input',renderTopics);byId('unitFilter').addEventListener('change',renderTopics);
+document.querySelectorAll('.saveable').forEach(el=>el.addEventListener('input',onAnyInput));
+byId('accessCodeInput').addEventListener('keydown',event=>{if(event.key==='Enter')loginWithCode();});
+if(!apiConfigured())byId('apiConfigWarning').hidden=false;
+const remembered=localStorage.getItem(REMEMBERED_CODE_KEY)||sessionStorage.getItem(REMEMBERED_CODE_KEY)||'';if(remembered){byId('accessCodeInput').value=remembered;loginWithCode();}
+window.addEventListener('beforeunload',()=>{if(accessCode)saveLocal();});
+</script>
+</body>
+</html>
